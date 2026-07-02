@@ -1,11 +1,8 @@
 package com.reverse.app.ui.screens
 
-import android.content.Intent
-import android.net.Uri
-import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,23 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.Analytics
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.FileOpen
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.LibraryBooks
-import androidx.compose.material.icons.filled.Memory
-import androidx.compose.material.icons.filled.SdStorage
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.TextSnippet
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -44,7 +27,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -81,17 +63,23 @@ fun ApkAnalyzerScreen(
     val context = LocalContext.current
 
     val filePickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument()
-    ) { uri: Uri? ->
-        uri?.let {
-            val inputStream = context.contentResolver.openInputStream(it)
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        try {
+            val inputStream = context.contentResolver.openInputStream(uri)
             val tempFile = File(context.cacheDir, "uploaded_${System.currentTimeMillis()}.apk")
             inputStream?.use { input ->
                 tempFile.outputStream().use { output ->
                     input.copyTo(output)
                 }
+            } ?: run {
+                viewModel.updateError("Cannot read selected file")
+                return@rememberLauncherForActivityResult
             }
             viewModel.analyzeApk(tempFile.absolutePath)
+        } catch (e: Exception) {
+            viewModel.updateError("Failed to open file: ${e.message}")
         }
     }
 
@@ -126,7 +114,7 @@ fun ApkAnalyzerScreen(
                 )
                 Spacer(Modifier.height(16.dp))
                 Button(
-                    onClick = { filePickerLauncher.launch(arrayOf("application/vnd.android.package-archive", "*/*")) },
+                        onClick = { filePickerLauncher.launch("*/*") },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Icon(Icons.Default.FileOpen, contentDescription = null)
@@ -172,6 +160,9 @@ fun ApkAnalyzerScreen(
                     navController = navController,
                     onClear = { viewModel.clearAnalysis() },
                 )
+            }
+            else -> {
+                Spacer(Modifier.height(16.dp))
             }
         }
     }

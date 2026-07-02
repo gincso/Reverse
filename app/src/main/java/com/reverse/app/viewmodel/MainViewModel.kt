@@ -146,6 +146,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun updateError(message: String) {
+        _uiState.value = _uiState.value.copy(
+            error = message,
+            isAnalyzing = false,
+        )
+    }
+
     fun clearAnalysis() {
         _uiState.value = _uiState.value.copy(
             apkAnalysis = null,
@@ -153,6 +160,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             dexClasses = emptyList(),
             dexStrings = emptyList(),
             selectedAppDetail = null,
+            error = null,
         )
     }
 }

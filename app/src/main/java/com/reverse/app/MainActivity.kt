@@ -28,6 +28,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.reverse.app.navigation.Screen
+import com.reverse.app.navigation.bottomNavItems
 import com.reverse.app.ui.screens.ApkAnalyzerScreen
 import com.reverse.app.ui.screens.AppDetailScreen
 import com.reverse.app.ui.screens.InstalledAppsScreen
@@ -40,20 +41,20 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ReverseTheme {
-                ReverseApp()
+                ReverseMainScreen()
             }
-        }
+
     }
 }
 
 @Composable
-fun ReverseApp() {
+fun ReverseMainScreen() {
     val navController = rememberNavController()
     val viewModel: MainViewModel = viewModel()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
 
-    val showBottomBar = Screen.bottomNavItems.any { screen ->
+    val showBottomBar = bottomNavItems.any { screen ->
         currentDestination?.hierarchy?.any { it.route == screen.route } == true
     }
 
@@ -61,7 +62,7 @@ fun ReverseApp() {
         bottomBar = {
             if (showBottomBar) {
                 NavigationBar {
-                    Screen.bottomNavItems.forEach { screen ->
+                    bottomNavItems.forEach { screen ->
                         NavigationBarItem(
                             icon = {
                                 Icon(

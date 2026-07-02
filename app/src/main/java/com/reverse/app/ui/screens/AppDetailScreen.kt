@@ -88,7 +88,6 @@ fun AppDetailScreen(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AppDetailContent(
     detail: AppDetail,

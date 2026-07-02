@@ -164,8 +164,9 @@ fun ApkAnalyzerScreen(
                 }
             }
             state.apkAnalysis != null -> {
+                val a = state.apkAnalysis!!
                 ApkAnalysisContent(
-                    analysis = state.apkAnalysis,
+                    analysis = a,
                     manifestInfo = state.manifestInfo,
                     dexStrings = state.dexStrings,
                     navController = navController,

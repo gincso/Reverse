@@ -92,18 +92,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _uiState.value = _uiState.value.copy(isAnalyzing = true, error = null)
             try {
                 val analysis = withContext(Dispatchers.IO) {
-                    ApkParser.analyze(filePath).getOrNull()
+                    ApkParser.analyze(filePath).getOrThrow()
                 }
                 val manifest = withContext(Dispatchers.IO) {
-                    analysis?.manifestXml?.let { xml ->
-                        val bytes = java.io.File(filePath).inputStream().use { stream ->
+                    analysis.manifestXml?.let { xml ->
+                        runCatching {
                             val zip = java.util.zip.ZipFile(java.io.File(filePath))
-                            val entry = zip.getEntry("AndroidManifest.xml")
-                            val result = entry?.let { zip.getInputStream(it).readBytes() }
+                            val bytes = zip.getEntry("AndroidManifest.xml")?.let {
+                                zip.getInputStream(it).readBytes()
+                            }
                             zip.close()
-                            result
-                        }
-                        bytes?.let { ManifestParser.parse(it).getOrNull() }
+                            bytes
+                        }.getOrNull()?.let { ManifestParser.parse(it).getOrNull() }
                     }
                 }
                 val dexStrings = withContext(Dispatchers.IO) {

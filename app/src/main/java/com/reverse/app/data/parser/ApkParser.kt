@@ -25,8 +25,6 @@ object ApkParser {
             )
         }.toList()
 
-        zipFile.close()
-
         val categorized = entries.map { entry ->
             CategorizedEntry(entry, categorizeEntry(entry.name))
         }
@@ -35,10 +33,11 @@ object ApkParser {
         val libCount = categorized.count { it.category == EntryCategory.LIB }
         val hasNativeLibs = libCount > 0
 
-        val manifestFile = zipFile.use { zf ->
-            val manifestEntry = zf.getEntry("AndroidManifest.xml")
-            manifestEntry?.let { zf.getInputStream(it).readBytes() }
+        val manifestFile = zipFile.getEntry("AndroidManifest.xml")?.let { entry ->
+            zipFile.getInputStream(entry).readBytes()
         }
+
+        zipFile.close()
 
         val manifestXml = manifestFile?.let { bytes ->
             ManifestParser.parseToXml(bytes)

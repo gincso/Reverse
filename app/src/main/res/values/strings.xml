@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Reverse</string>
+    <string name="tab_installed">Installed Apps</string>
+    <string name="tab_analyzer">APK Analyzer</string>
+    <string name="search_hint">Search apps...</string>
+    <string name="pick_apk">Pick APK File</string>
+    <string name="analyzing">Analyzing APK...</string>
+    <string name="retry">Retry</string>
+    <string name="clear">Clear</string>
+    <string name="back">Back</string>
+</resources>
